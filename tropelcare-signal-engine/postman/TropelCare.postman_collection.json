@@ -1,0 +1,145 @@
+{
+  "info": {
+    "name": "TropelCare Signal Engine",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "sectorId", "value": "1" },
+    { "key": "tropelId", "value": "1" },
+    { "key": "signalId", "value": "1" },
+    { "key": "signal2Id", "value": "2" }
+  ],
+  "item": [
+    {
+      "name": "01 - GET guardians",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/guardians" }
+    },
+    {
+      "name": "02 - POST sector capacity 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": [
+            "pm.test('201 Created', function () { pm.response.to.have.status(201); });",
+            "const json = pm.response.json();",
+            "pm.collectionVariables.set('sectorId', json.id);"
+          ] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"sectorCode\": \"SECTOR-7\",\n  \"climate\": \"RETRO_ARCADE\",\n  \"capacity\": 1\n}" },
+        "url": "{{baseUrl}}/api/v1/sectors"
+      }
+    },
+    {
+      "name": "03 - POST tropel BipBop",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": [
+            "pm.test('201 Created', function () { pm.response.to.have.status(201); });",
+            "const json = pm.response.json();",
+            "pm.collectionVariables.set('tropelId', json.id);"
+          ] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"BipBop\",\n  \"species\": \"GLITCHY\",\n  \"sectorId\": {{sectorId}},\n  \"guardianId\": 1\n}" },
+        "url": "{{baseUrl}}/api/v1/tropels"
+      }
+    },
+    {
+      "name": "04 - GET sector by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/sectors/{{sectorId}}" }
+    },
+    {
+      "name": "05 - POST second tropel should fail sector full",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"ZipZap\",\n  \"species\": \"CHISPA\",\n  \"sectorId\": {{sectorId}},\n  \"guardianId\": 1\n}" },
+        "url": "{{baseUrl}}/api/v1/tropels"
+      }
+    },
+    {
+      "name": "06 - POST signal hambre",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": [
+            "pm.test('201 Created', function () { pm.response.to.have.status(201); });",
+            "const json = pm.response.json();",
+            "pm.collectionVariables.set('signalId', json.id);"
+          ] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"tropelId\": {{tropelId}},\n  \"guardianId\": 1,\n  \"senderTag\": \"sensor-norte-7\",\n  \"rawContent\": \"BipBop lleva 3 ciclos sin recibir nutrientes y ha empezado a morder los bordes del sector digital.\"\n}" },
+        "url": "{{baseUrl}}/api/v1/signals"
+      }
+    },
+    {
+      "name": "07 - GET tropel after signal",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/tropels/{{tropelId}}" }
+    },
+    {
+      "name": "08 - GET care response signal 1",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/signals/{{signalId}}/care-response" }
+    },
+    {
+      "name": "09 - POST signal mutacion",
+      "event": [
+        {
+          "listen": "test",
+          "script": { "exec": [
+            "pm.test('201 Created', function () { pm.response.to.have.status(201); });",
+            "const json = pm.response.json();",
+            "pm.collectionVariables.set('signal2Id', json.id);"
+          ] }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"tropelId\": {{tropelId}},\n  \"guardianId\": 1,\n  \"senderTag\": \"sensor-genetico-1\",\n  \"rawContent\": \"BipBop emite un brillo verde anómalo. Se han detectado dos extremidades adicionales que no existían en el registro inicial.\"\n}" },
+        "url": "{{baseUrl}}/api/v1/signals"
+      }
+    },
+    {
+      "name": "10 - GET signal 2",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/signals/{{signal2Id}}" }
+    },
+    {
+      "name": "11 - POST signal wrong guardian should fail",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"tropelId\": {{tropelId}},\n  \"guardianId\": 99,\n  \"senderTag\": \"sensor-test\",\n  \"rawContent\": \"Prueba de validación de guardián incorrecto.\"\n}" },
+        "url": "{{baseUrl}}/api/v1/signals"
+      }
+    },
+    {
+      "name": "12 - GET signals filtered HAMBRE",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/signals?signalType=HAMBRE&page=0&size=10" }
+    },
+    {
+      "name": "13 - GET tropels filtered ESTABLE",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/tropels?vitalState=ESTABLE&page=0&size=10" }
+    },
+    {
+      "name": "14 - GET notifications signal 1",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/signals/{{signalId}}/notifications" }
+    },
+    {
+      "name": "Bonus - GET diary",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/v1/tropels/{{tropelId}}/diary" }
+    }
+  ]
+}

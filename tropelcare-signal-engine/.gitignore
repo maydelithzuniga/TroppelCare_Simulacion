@@ -1,0 +1,6 @@
+.env.example
+target/
+.idea/
+*.iml
+.DS_Store
+.mvn/apache-maven-*/
